@@ -47,9 +47,12 @@ async function loadCatalog() {
       }).filter(Boolean);
       const precios = tamanos.filter(s => s.precio != null).map(s => s.precio);
       const imagenLocal = String(x.imagen_url || '').includes('admin-upload=') ? '' : imagenLocalOrquidea(x.nombre);
+      let fotosGuardadas = x.fotos;
+      if (typeof fotosGuardadas === 'string') { try { fotosGuardadas = JSON.parse(fotosGuardadas); } catch { fotosGuardadas = []; } }
+      const fotos = [...new Set([imagenLocal, x.imagen_url, ...(Array.isArray(fotosGuardadas) ? fotosGuardadas : [])].filter(Boolean))];
       return {
-        id: x.id, nombre: x.nombre, descripcion: x.descripcion || '', descripcion_larga: x.descripcion_larga || '', imagen_url: imagenLocal || x.imagen_url || '',
-        fotos: imagenLocal ? [imagenLocal] : (Array.isArray(x.fotos) ? [...new Set([x.imagen_url, ...x.fotos].filter(Boolean))] : (x.imagen_url ? [x.imagen_url] : [])),
+        id: x.id, nombre: x.nombre, descripcion: x.descripcion || '', descripcion_larga: x.descripcion_larga || '', imagen_url: fotos[0] || '',
+        fotos,
         tipo: tp.nombre || '', tipo_id: x.tipo_id, categoria_id: tp.categoria_id, categoria: ct.nombre || '',
         riego: x.riego || '', luz: x.luz || '', altura: x.altura || '', dificultad: x.dificultad || '',
         destacado: !!x.destacado, etiqueta: x.destacado ? 'Más vendido' : '',
