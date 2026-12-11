@@ -39,7 +39,7 @@
 .crop-container{width:min(100%, 1000px);max-width:100%;height:min(65vh, 720px);margin:15px 0;background:#111}
 .crop-container img{display:block;max-width:100%;max-height:100%}
 .foto-admin-preview{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 16px}
-.foto-admin-preview img{width:86px;height:104px;object-fit:cover;border:2px solid #d8e8da;border-radius:12px}
+.foto-admin-preview img{width:86px;height:104px;object-fit:contain;border:2px solid #d8e8da;border-radius:12px;background:#f4f8f4}
 .oculto{display:none}
 
 /* Cuadrado para formato de tienda */
@@ -99,7 +99,7 @@
 }
 
 .foto-admin-item{position:relative;flex:0 0 108px;width:108px;height:130px;overflow:hidden;border:2px solid #d8e8da;border-radius:12px;background:#f4f8f4}
-.foto-admin-item img{display:block;width:100%;height:100%;object-fit:cover}
+.foto-admin-item img{display:block;width:100%;height:100%;object-fit:contain;background:#f4f8f4}
 .admin-card .foto-admin-preview .foto-admin-item > button.foto-admin-quitar{position:absolute!important;top:1px!important;right:1px!important;z-index:5;display:grid;place-items:center;width:17px!important;min-width:17px;height:17px!important;min-height:17px;padding:0!important;margin:0!important;border:1px solid #fff;border-radius:50%;background:rgba(166,48,48,.94);color:#fff;font-family:Arial,sans-serif;font-size:12px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .admin-card .foto-admin-preview .foto-admin-item > button.foto-admin-quitar:hover,.admin-card .foto-admin-preview .foto-admin-item > button.foto-admin-quitar:focus-visible{background:#831818;transform:scale(1.04);outline:1px solid #fff;outline-offset:0}
 .foto-admin-thumb{cursor:zoom-in;transition:transform .18s,filter .18s}

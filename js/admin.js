@@ -85,7 +85,7 @@ function abrirSiguienteRecorte() {
   const reader = new FileReader(); reader.onload = e => {
     $('imgCrop').src = e.target.result; $('modalCrop').classList.remove('oculto');
     if (cropper) cropper.destroy();
-    cropper = new Cropper($('imgCrop'), { aspectRatio: cur.tbl === 'categorias' ? 1 : 5 / 6, viewMode: 1, responsive: true, autoCropArea: 0.9 });
+    cropper = new Cropper($('imgCrop'), { aspectRatio: NaN, viewMode: 1, responsive: true, autoCropArea: 1, background: false });
   }; reader.readAsDataURL(file);
 }
 function cab(t, a, m = '') { editId = null; $('titulo').textContent = t; $('ayuda').textContent = a; $('migas').innerHTML = m; $('formulario').hidden = true; $('lista').innerHTML = ''; }
@@ -323,8 +323,7 @@ $('btnCropCancel').onclick = () => {
 };
 $('btnCropRotate').onclick = () => cropper.rotate(90);
 $("btnCropConfirm").onclick = () => {
-  const lado = cur.tbl === 'categorias';
-  const canvas = cropper.getCroppedCanvas({ width: 1600, height: lado ? 1600 : 1920, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' });
+  const canvas = cropper.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1920, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' });
   canvas.toBlob(blob => {
     pendingPhotos.push(new File([blob], `foto-${Date.now()}-${pendingPhotos.length + 1}.jpg`, { type: "image/jpeg" }));
     $("modalCrop").classList.add("oculto");
