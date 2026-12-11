@@ -66,7 +66,7 @@ function form(tbl, vals = {}, opts = {}, extra = {}) {
   if (tbl === 'variedades') vals = {...vals, fotos: [...new Set([...(Array.isArray(vals.fotos) ? vals.fotos : []), ...(vals.imagen_url ? [vals.imagen_url] : [])].filter(Boolean))]};
   cur = {tbl, opts, extra, vals};
   const f = $('formulario'); f.hidden = false;
-  f.innerHTML = `<h3>${editId ? 'Editar' : 'Agregar'} registro</h3>${FORMS[tbl].map(c => campo(c, vals, opts)).join('')}${tbl === 'variedades' ? nuevaClasificacion(opts) + tamBlock(vals) : ''}<label>${tbl === 'variedades' ? 'Fotos (selecciona varias; recorte 5:6, hasta 1600 × 1920 px)' : 'Foto (recorte 5:6, hasta 1600 × 1920 px)'}<input type="file" name="foto" accept="image/*" ${tbl === 'variedades' ? 'multiple' : ''}></label>${fotosActualesHtml(tbl, vals)}<div id="fotosPendientes" class="foto-admin-preview"></div><div class="acciones"><button type="submit">${editId ? 'Guardar cambios' : 'Agregar'}</button>${editId ? '<button type="button" class="btn-secundario" data-act="cancel">Cancelar</button>' : ''}</div><p id="msgForm" class="error"></p>`;
+  f.innerHTML = `<h3>${editId ? 'Editar' : 'Agregar'} registro</h3>${FORMS[tbl].map(c => campo(c, vals, opts)).join('')}${tbl === 'variedades' ? nuevaClasificacion(opts) + tamBlock(vals) : ''}<label>${tbl === 'variedades' ? 'Fotos (selecciona varias; puedes conservar toda la imagen)' : 'Foto (puedes conservar toda la imagen)'}<input type="file" name="foto" accept="image/*" ${tbl === 'variedades' ? 'multiple' : ''}></label>${fotosActualesHtml(tbl, vals)}<div id="fotosPendientes" class="foto-admin-preview"></div><div class="acciones"><button type="submit">${editId ? 'Guardar cambios' : 'Agregar'}</button>${editId ? '<button type="button" class="btn-secundario" data-act="cancel">Cancelar</button>' : ''}</div><p id="msgForm" class="error"></p>`;
 
   pendingPhotos = []; photoQueue = [];
   const selectorFamilia = $('selectorFamilia'), bloqueNuevo = $('nuevaClasificacion'), categoriaNueva = $('categoriaNuevaSelect'), nombreCategoriaWrap = $('nombreCategoriaWrap'), nombreCategoriaNueva = $('nombreCategoriaNueva'), nombreFamiliaNueva = $('nombreFamiliaNueva');
@@ -322,6 +322,7 @@ $('btnCropCancel').onclick = () => {
   photoQueue = []; if (cropper) { cropper.destroy(); cropper = null; }
 };
 $('btnCropRotate').onclick = () => cropper.rotate(90);
+$('btnCropFull').onclick = () => { if (cropper) { cropper.reset(); cropper.setAspectRatio(NaN); } };
 $("btnCropConfirm").onclick = () => {
   const canvas = cropper.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1920, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' });
   canvas.toBlob(blob => {
