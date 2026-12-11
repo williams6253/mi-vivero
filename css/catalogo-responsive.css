@@ -1,0 +1,94 @@
+/* Presentación de las nuevas ilustraciones verticales y ajustes responsive. */
+.product-image,
+.detail-main-image {
+  background: #f1f6ef;
+}
+
+.product-image img,
+.detail-main-image img {
+  object-fit: contain;
+}
+
+.product-card {
+  min-width: 0;
+}
+
+.product-body h3 {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1000px) {
+  .catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .listing-header {
+    align-items: stretch;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .listing-header .sort-select {
+    width: min(100%, 260px);
+  }
+
+  .filters {
+    padding: 1.15rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+  }
+
+  .product-body {
+    padding: .65rem;
+  }
+
+  .product-body small {
+    font-size: .62rem;
+    margin-bottom: .3rem;
+  }
+
+  .product-body h3 {
+    font-size: .88rem;
+    line-height: 1.2;
+  }
+
+  .product-body p {
+    font-size: .76rem;
+    margin-bottom: .6rem;
+  }
+
+  .size-chips {
+    gap: .2rem;
+  }
+
+  .size-chip {
+    font-size: .65rem;
+    padding: .18rem .35rem;
+  }
+
+  .product-card .button {
+    margin-top: .7rem;
+    font-size: .72rem;
+    padding: .55rem .35rem;
+  }
+
+  .price {
+    font-size: .95rem;
+  }
+
+  .listing-header .sort-select {
+    width: 100%;
+  }
+
+  .detail-main-image {
+    aspect-ratio: 4 / 5;
+  }
+}
