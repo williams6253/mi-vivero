@@ -96,13 +96,13 @@ function filas(tbl, rows, info, extra = () => '', dest = 'lista') {
 // Sobrescribe las vistas del panel para mostrar las imágenes locales del catálogo.
 function pintarFotosExistentes() {
   const box = $('fotosExistentes'); if (!box) return;
-  const fotoLocal = cur.tbl === 'variedades' ? imagenLocalOrquideaAdmin(cur.vals.nombre) : '';
+  const fotoLocal = cur.tbl === 'variedades' && !String(cur.vals.imagen_url || '').includes('admin-upload=') ? imagenLocalOrquideaAdmin(cur.vals.nombre) : '';
   const fotos = fotoLocal ? [fotoLocal] : (cur.tbl === 'variedades' ? (cur.vals.fotos || []) : (cur.vals.imagen_url ? [cur.vals.imagen_url] : []));
   box.innerHTML = fotos.map((url, i) => '<div class="foto-admin-item"><img class="mini foto-admin-thumb" src="' + esc(url) + '" alt="Foto actual ' + (i + 1) + '" title="Toca para ampliar"><button type="button" class="foto-admin-quitar" data-act="removePhoto" data-source="existing" data-index="' + i + '" aria-label="Eliminar foto ' + (i + 1) + '" title="Eliminar foto">×</button></div>').join('');
 }
 function filas(tbl, rows, info, extra = () => '', dest = 'lista') {
   cache[tbl] = {}; rows.forEach(r => cache[tbl][r.id] = r);
-  $(dest).innerHTML = rows.length ? rows.map(r => { const foto = imagenLocalOrquideaAdmin(r.nombre) || r.imagen_url; return `<div class="fila">${foto ? `<img class="mini" src="${esc(foto)}" alt="">` : '<span class="mini">🌱</span>'}<div class="fila-info">${info(r)}</div><div class="fila-botones">${extra(r)}<button class="btn-secundario" data-act="edit" data-t="${tbl}" data-id="${r.id}">Editar</button><button class="btn-peligro" data-act="del" data-t="${tbl}" data-id="${r.id}">Borrar</button></div></div>`; }).join('') : '<p class="ayuda">No hay registros con ese filtro.</p>';
+  $(dest).innerHTML = rows.length ? rows.map(r => { const foto = String(r.imagen_url || '').includes('admin-upload=') ? r.imagen_url : (imagenLocalOrquideaAdmin(r.nombre) || r.imagen_url); return `<div class="fila">${foto ? `<img class="mini" src="${esc(foto)}" alt="">` : '<span class="mini">🌱</span>'}<div class="fila-info">${info(r)}</div><div class="fila-botones">${extra(r)}<button class="btn-secundario" data-act="edit" data-t="${tbl}" data-id="${r.id}">Editar</button><button class="btn-peligro" data-act="del" data-t="${tbl}" data-id="${r.id}">Borrar</button></div></div>`; }).join('') : '<p class="ayuda">No hay registros con ese filtro.</p>';
 }
 async function stats() {
   const [p, v, pr] = await Promise.all([sb.from('pedidos').select('total,estado,creado'), sb.from('variedades').select('id,visible'), sb.from('presentaciones').select('variedad_id,precio,stock')]);
@@ -119,7 +119,7 @@ async function subir(file) {
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82)), p = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
   const {error} = await sb.storage.from('imagenes').upload(p, blob, {contentType: 'image/jpeg'}); if (error) throw error;
-  return sb.storage.from('imagenes').getPublicUrl(p).data.publicUrl;
+  return `${sb.storage.from('imagenes').getPublicUrl(p).data.publicUrl}?admin-upload=${Date.now()}`;
 }
 function itemsDe(p) {
   let it = p.items;
@@ -236,8 +236,8 @@ $('formulario').addEventListener('submit', async e => {
       msg.textContent = 'Subiendo fotos…';
       const nuevas = await Promise.all(pendingPhotos.map(subir));
       if (cur.tbl === 'variedades') {
-        o.fotos = [...new Set([...(cur.vals.fotos || []), ...nuevas])];
-        o.imagen_url = o.fotos[0] || nuevas[0] || null;
+        o.fotos = [...new Set([...nuevas, ...(cur.vals.fotos || [])])];
+        o.imagen_url = nuevas[0] || o.fotos[0] || null;
       } else o.imagen_url = nuevas[0];
     }
     let pres = null;

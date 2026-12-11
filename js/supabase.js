@@ -46,7 +46,7 @@ async function loadCatalog() {
         return r ? { id: r.id, tamano: n, precio: r.precio == null ? null : Number(r.precio), stock: r.stock == null ? null : r.stock, detalle: r.detalle || '' } : null;
       }).filter(Boolean);
       const precios = tamanos.filter(s => s.precio != null).map(s => s.precio);
-      const imagenLocal = imagenLocalOrquidea(x.nombre);
+      const imagenLocal = String(x.imagen_url || '').includes('admin-upload=') ? '' : imagenLocalOrquidea(x.nombre);
       return {
         id: x.id, nombre: x.nombre, descripcion: x.descripcion || '', descripcion_larga: x.descripcion_larga || '', imagen_url: imagenLocal || x.imagen_url || '',
         fotos: imagenLocal ? [imagenLocal] : (Array.isArray(x.fotos) ? [...new Set([x.imagen_url, ...x.fotos].filter(Boolean))] : (x.imagen_url ? [x.imagen_url] : [])),
