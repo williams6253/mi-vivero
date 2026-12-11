@@ -2,6 +2,19 @@
 const sb = db;
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORQUIDEAS_LOCALES_ADMIN = [
+  ['cattleya chilin pata 251', 'Cattleya_Chilin_pata_251/Cattleya_Chilin_pata_251.png'],
+  ['cattleya karajia hibrida 398', 'Cattleya_Karajia_Hibrida_398/Cattleya_Karajia_Hibrida_398.png'],
+  ['cattleya potinara huancas 289', 'Cattleya_Potinara_Huancas_289/Cattleya_Potinara_Huancas_289.png'],
+  ['cattleya sachapuyo 282', 'Cattleya_Sachapuyo_282/Cattleya_Sachapuyo_282.png'],
+  ['cattleya sueno de zoe 319', 'Cattleya_Sueno_de_Zoe_319/Cattleya_Sueno_de_Zoe_319.png']
+];
+const normalizarOrquideaAdmin = nombre => String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^catleya\b/, 'cattleya').replace(/[^a-z0-9]+/g, ' ').trim();
+const imagenLocalOrquideaAdmin = nombre => {
+  const clave = normalizarOrquideaAdmin(nombre);
+  const item = ORQUIDEAS_LOCALES_ADMIN.find(([nombreBase]) => clave === nombreBase);
+  return item ? `img/catalogo_orquideas/${item[1]}` : '';
+};
 const money = n => `${MONEDA} ${Number(n || 0).toFixed(2)}`;
 const fecha = d => d ? new Date(d).toLocaleString('es-PE', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
 const ESTADOS = ['Pendiente', 'Confirmado', 'En camino', 'Entregado', 'Cancelado'];
@@ -79,6 +92,17 @@ function cab(t, a, m = '') { editId = null; $('titulo').textContent = t; $('ayud
 function filas(tbl, rows, info, extra = () => '', dest = 'lista') {
   cache[tbl] = {}; rows.forEach(r => cache[tbl][r.id] = r);
   $(dest).innerHTML = rows.length ? rows.map(r => `<div class="fila">${r.imagen_url ? `<img class="mini" src="${esc(r.imagen_url)}" alt="">` : '<span class="mini">🌱</span>'}<div class="fila-info">${info(r)}</div><div class="fila-botones">${extra(r)}<button class="btn-secundario" data-act="edit" data-t="${tbl}" data-id="${r.id}">Editar</button><button class="btn-peligro" data-act="del" data-t="${tbl}" data-id="${r.id}">Borrar</button></div></div>`).join('') : '<p class="ayuda">No hay registros con ese filtro.</p>';
+}
+// Sobrescribe las vistas del panel para mostrar las imágenes locales del catálogo.
+function pintarFotosExistentes() {
+  const box = $('fotosExistentes'); if (!box) return;
+  const fotoLocal = cur.tbl === 'variedades' ? imagenLocalOrquideaAdmin(cur.vals.nombre) : '';
+  const fotos = fotoLocal ? [fotoLocal] : (cur.tbl === 'variedades' ? (cur.vals.fotos || []) : (cur.vals.imagen_url ? [cur.vals.imagen_url] : []));
+  box.innerHTML = fotos.map((url, i) => '<div class="foto-admin-item"><img class="mini foto-admin-thumb" src="' + esc(url) + '" alt="Foto actual ' + (i + 1) + '" title="Toca para ampliar"><button type="button" class="foto-admin-quitar" data-act="removePhoto" data-source="existing" data-index="' + i + '" aria-label="Eliminar foto ' + (i + 1) + '" title="Eliminar foto">×</button></div>').join('');
+}
+function filas(tbl, rows, info, extra = () => '', dest = 'lista') {
+  cache[tbl] = {}; rows.forEach(r => cache[tbl][r.id] = r);
+  $(dest).innerHTML = rows.length ? rows.map(r => { const foto = imagenLocalOrquideaAdmin(r.nombre) || r.imagen_url; return `<div class="fila">${foto ? `<img class="mini" src="${esc(foto)}" alt="">` : '<span class="mini">🌱</span>'}<div class="fila-info">${info(r)}</div><div class="fila-botones">${extra(r)}<button class="btn-secundario" data-act="edit" data-t="${tbl}" data-id="${r.id}">Editar</button><button class="btn-peligro" data-act="del" data-t="${tbl}" data-id="${r.id}">Borrar</button></div></div>`; }).join('') : '<p class="ayuda">No hay registros con ese filtro.</p>';
 }
 async function stats() {
   const [p, v, pr] = await Promise.all([sb.from('pedidos').select('total,estado,creado'), sb.from('variedades').select('id,visible'), sb.from('presentaciones').select('variedad_id,precio,stock')]);
